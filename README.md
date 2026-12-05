@@ -72,6 +72,7 @@ masklog scan app.log --json
 masklog scan app.log --fail-on-find   # exit 1 if anything is found (CI-friendly)
 masklog scan app.log --only EMAIL --only IPV4
 masklog scan app.log --exclude PHONE --exclude IPV4
+masklog labels                          # list detector labels
 ```
 
 Directory scans skip noise such as `.git`, `node_modules`, `.venv`,

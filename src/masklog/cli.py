@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Iterable, List
 
 from . import __version__
-from .detectors import Finding, detect
+from .detectors import RULES, Finding, detect
 from .redactor import redact
 
 #: Directories that never contain useful application logs. Scanning them only
@@ -76,6 +76,12 @@ def _finding_json(text: str, finding: Finding) -> dict:
         "column": column,
         "length": finding.end - finding.start,
     }
+
+
+def _labels(args: argparse.Namespace) -> int:
+    for rule in sorted(RULES, key=lambda item: item.label):
+        print(rule.label)
+    return 0
 
 
 def _scan(args: argparse.Namespace) -> int:
@@ -204,6 +210,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     redact_parser.add_argument("--quiet", action="store_true")
     redact_parser.set_defaults(func=_redact)
+
+    labels_parser = subparsers.add_parser(
+        "labels", help="list the labels that can be passed to --only/--exclude"
+    )
+    labels_parser.set_defaults(func=_labels)
 
     return parser
 
