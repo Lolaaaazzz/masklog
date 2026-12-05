@@ -1,0 +1,7 @@
+- id: masklog
+  name: masklog
+  description: Detect secrets and personal data before committing.
+  entry: masklog scan --fail-on-find
+  language: python
+  types: [text]
+  pass_filenames: true
