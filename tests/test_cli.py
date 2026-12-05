@@ -46,6 +46,17 @@ class CliTest(unittest.TestCase):
         code, _ = self.run_cli(["scan", clean, "--fail-on-find"])
         self.assertEqual(code, 0)
 
+    def test_scan_directory_skips_noise(self):
+        noise = os.path.join(self.tmp.name, ".git")
+        os.makedirs(noise)
+        with open(os.path.join(noise, "config"), "w", encoding="utf-8") as handle:
+            handle.write("email = hidden@example.com\n")
+        code, output = self.run_cli(["scan", self.tmp.name, "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(output)
+        # Only app.log (email + IP) should be reported; .git/config is skipped.
+        self.assertEqual(payload["total"], 2)
+
     def test_redact_writes_safe_copy(self):
         destination = os.path.join(self.tmp.name, "safe.log")
         code, _ = self.run_cli(["redact", self.path, "-o", destination])

@@ -12,6 +12,13 @@ from . import __version__
 from .detectors import Finding, detect
 from .redactor import redact
 
+#: Directories that never contain useful application logs. Scanning them only
+#: produces noise (and may read large binary objects), so directory walks skip
+#: them by default.
+SKIP_DIRS = frozenset(
+    {".git", ".hg", ".svn", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
+)
+
 
 def _read(path: str) -> str:
     if path == "-":
@@ -27,8 +34,11 @@ def _iter_files(paths: Iterable[str]) -> Iterable[str]:
         path = Path(raw)
         if path.is_dir():
             for child in sorted(path.rglob("*")):
-                if child.is_file():
-                    yield str(child)
+                if not child.is_file():
+                    continue
+                if any(part in SKIP_DIRS for part in child.relative_to(path).parts[:-1]):
+                    continue
+                yield str(child)
         else:
             yield raw
 
