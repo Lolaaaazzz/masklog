@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/banner.svg" alt="masklog — mask secrets and PII before you share a log" width="100%">
+</div>
+
 # masklog
 
 [![tests](https://github.com/apt-6/masklog/actions/workflows/tests.yml/badge.svg)](https://github.com/apt-6/masklog/actions/workflows/tests.yml)

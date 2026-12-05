@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>masklog — mask secrets and PII before you share a log</title>
+  <meta name="description" content="Local-first CLI that detects and masks secrets and personal data in files and logs before you share them.">
+  <meta property="og:title" content="masklog">
+  <meta property="og:description" content="Mask secrets and PII before you share a log. Local-first, zero dependencies.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://raw.githubusercontent.com/apt-6/masklog/main/assets/banner.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 40px 22px 80px; }
+    img.banner { width: 100%; border-radius: 14px; border: 1px solid #1c2542; }
+    h1 { font-size: 2rem; margin: 32px 0 8px; }
+    p.lead { color: #9aa7b8; font-size: 1.15rem; margin-top: 0; }
+    pre {
+      background: #111830; border: 1px solid #1c2542; border-radius: 10px;
+      padding: 16px; overflow-x: auto; font-size: .92rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    a { color: #54e3a1; }
+    .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn {
+      display: inline-block; padding: 11px 18px; border-radius: 9px;
+      text-decoration: none; font-weight: 600; border: 1px solid #2a3658;
+    }
+    .btn.primary { background: #54e3a1; color: #06110c; border-color: #54e3a1; }
+    .btn.ghost { color: #e6edf3; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1c2542; }
+    th { color: #9aa7b8; font-weight: 600; }
+    footer { color: #7d8aa0; font-size: .9rem; margin-top: 48px; }
+  </style>
+</head>
+<body>
+<main>
+  <img class="banner" src="../assets/banner.svg" alt="masklog banner">
+
+  <h1>Mask secrets and PII before you share a log.</h1>
+  <p class="lead">Local-first, zero-dependency CLI for secrets and personal data in files and logs.</p>
+
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/apt-6/masklog">View on GitHub</a>
+    <a class="btn ghost" href="https://github.com/apt-6/masklog#install">Install</a>
+  </div>
+
+  <h2>Install</h2>
+  <pre><code>git clone https://github.com/apt-6/masklog.git
+cd masklog
+python3 -m pip install .</code></pre>
+
+  <h2>Use</h2>
+  <pre><code>masklog scan app.log
+masklog redact app.log -o app.redacted.log
+masklog scan app.log --only EMAIL --only IPV4 --fail-on-find</code></pre>
+
+  <h2>Detects</h2>
+  <table>
+    <tr><th>Category</th><th>Examples</th></tr>
+    <tr><td>Credentials</td><td>AWS keys, GitHub/Slack tokens, JWTs, <code>password=</code></td></tr>
+    <tr><td>Personal data</td><td>Emails, phone numbers, IPs</td></tr>
+    <tr><td>Sensitive</td><td>Private keys, credit-card numbers (Luhn-checked)</td></tr>
+  </table>
+
+  <footer>
+    Built by <a href="https://github.com/apt-6">Onionvuln-Ai</a>. MIT licensed.
+  </footer>
+</main>
+</body>
+</html>
