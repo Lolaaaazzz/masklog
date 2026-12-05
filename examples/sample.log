@@ -1,0 +1,5 @@
+2026-12-06T10:00:00Z INFO  login ok user=alice@example.com ip=203.0.113.42
+2026-12-06T10:00:01Z INFO  checkout started card=4111 1111 1111 1111
+2026-12-06T10:00:02Z DEBUG api_key=sk_live_EXAMPLE1234567890
+2026-12-06T10:00:03Z DEBUG authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.abcdefghij
+2026-12-06T10:00:04Z INFO  callback from +1 415 555 0100

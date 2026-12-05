@@ -1,0 +1,60 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+
+from masklog.cli import main
+
+
+class CliTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = os.path.join(self.tmp.name, "app.log")
+        with open(self.path, "w", encoding="utf-8") as handle:
+            handle.write("login alice@example.com from 203.0.113.42\n")
+
+    def run_cli(self, argv):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(io.StringIO()):
+            code = main(argv)
+        return code, buffer.getvalue()
+
+    def test_scan_reports_findings(self):
+        code, output = self.run_cli(["scan", self.path])
+        self.assertEqual(code, 0)
+        self.assertIn("EMAIL", output)
+        self.assertIn("IPV4", output)
+
+    def test_scan_json(self):
+        code, output = self.run_cli(["scan", self.path, "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(output)
+        self.assertEqual(payload["total"], 2)
+        self.assertIn(self.path, payload["files"])
+
+    def test_fail_on_find(self):
+        code, _ = self.run_cli(["scan", self.path, "--fail-on-find", "--quiet"])
+        self.assertEqual(code, 1)
+
+    def test_fail_on_find_clean_file(self):
+        clean = os.path.join(self.tmp.name, "clean.log")
+        with open(clean, "w", encoding="utf-8") as handle:
+            handle.write("all good\n")
+        code, _ = self.run_cli(["scan", clean, "--fail-on-find"])
+        self.assertEqual(code, 0)
+
+    def test_redact_writes_safe_copy(self):
+        destination = os.path.join(self.tmp.name, "safe.log")
+        code, _ = self.run_cli(["redact", self.path, "-o", destination])
+        self.assertEqual(code, 0)
+        with open(destination, encoding="utf-8") as handle:
+            content = handle.read()
+        self.assertIn("[REDACTED:EMAIL]", content)
+        self.assertNotIn("alice@example.com", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
