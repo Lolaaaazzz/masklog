@@ -17,6 +17,9 @@ data anywhere.
 
 > Masked by default, logged by design.
 
+> **No install?** Use masklog in your browser:
+> **[apt-6.github.io/tools/#masklog](https://apt-6.github.io/tools/#masklog)**
+
 ---
 
 ## Why
