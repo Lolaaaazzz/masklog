@@ -73,6 +73,13 @@ class CliTest(unittest.TestCase):
         labels = [item["label"] for item in payload["files"][self.path]]
         self.assertEqual(labels, ["EMAIL"])
 
+    def test_labels_command(self):
+        code, output = self.run_cli(["labels"])
+        self.assertEqual(code, 0)
+        labels = output.split()
+        self.assertIn("EMAIL", labels)
+        self.assertIn("AWS_ACCESS_KEY", labels)
+
     def test_redact_writes_safe_copy(self):
         destination = os.path.join(self.tmp.name, "safe.log")
         code, _ = self.run_cli(["redact", self.path, "-o", destination])
