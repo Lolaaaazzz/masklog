@@ -56,10 +56,16 @@ def _preview(value: str, keep: int = 2) -> str:
 
 
 def _select(findings: List[Finding], args: argparse.Namespace) -> List[Finding]:
-    labels = {label.upper() for label in getattr(args, "only", ())}
-    if not labels:
-        return findings
-    return [finding for finding in findings if finding.label.upper() in labels]
+    only = {label.upper() for label in getattr(args, "only", ())}
+    exclude = {label.upper() for label in getattr(args, "exclude", ())}
+    selected = findings
+    if only:
+        selected = [finding for finding in selected if finding.label.upper() in only]
+    if exclude:
+        selected = [
+            finding for finding in selected if finding.label.upper() not in exclude
+        ]
+    return selected
 
 
 def _finding_json(text: str, finding: Finding) -> dict:
@@ -164,6 +170,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="LABEL",
         help="only report these labels (repeatable), e.g. --only EMAIL",
     )
+    scan.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="LABEL",
+        help="skip these labels (repeatable), e.g. --exclude PHONE",
+    )
     scan.set_defaults(func=_scan)
 
     redact_parser = subparsers.add_parser(
@@ -181,6 +194,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         metavar="LABEL",
         help="only redact these labels (repeatable), e.g. --only EMAIL",
+    )
+    redact_parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="LABEL",
+        help="skip these labels (repeatable), e.g. --exclude PHONE",
     )
     redact_parser.add_argument("--quiet", action="store_true")
     redact_parser.set_defaults(func=_redact)
