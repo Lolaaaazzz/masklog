@@ -57,6 +57,14 @@ class CliTest(unittest.TestCase):
         # Only app.log (email + IP) should be reported; .git/config is skipped.
         self.assertEqual(payload["total"], 2)
 
+    def test_only_filter(self):
+        code, output = self.run_cli(["scan", self.path, "--json", "--only", "EMAIL"])
+        self.assertEqual(code, 0)
+        payload = json.loads(output)
+        self.assertEqual(payload["total"], 1)
+        labels = [item["label"] for item in payload["files"][self.path]]
+        self.assertEqual(labels, ["EMAIL"])
+
     def test_redact_writes_safe_copy(self):
         destination = os.path.join(self.tmp.name, "safe.log")
         code, _ = self.run_cli(["redact", self.path, "-o", destination])
