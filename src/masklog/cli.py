@@ -55,6 +55,13 @@ def _preview(value: str, keep: int = 2) -> str:
     return f"{value[:keep]}***{value[-keep:]}"
 
 
+def _select(findings: List[Finding], args: argparse.Namespace) -> List[Finding]:
+    labels = {label.upper() for label in getattr(args, "only", ())}
+    if not labels:
+        return findings
+    return [finding for finding in findings if finding.label.upper() in labels]
+
+
 def _finding_json(text: str, finding: Finding) -> dict:
     line, column = _line_and_column(text, finding.start)
     return {
@@ -70,7 +77,7 @@ def _scan(args: argparse.Namespace) -> int:
     report = {}
     for path in _iter_files(args.paths):
         text = _read(path)
-        findings = detect(text)
+        findings = _select(detect(text), args)
         if not findings:
             continue
         total += len(findings)
@@ -102,7 +109,7 @@ def _redact(args: argparse.Namespace) -> int:
 
     for path in targets:
         text = _read(path)
-        findings = detect(text)
+        findings = _select(detect(text), args)
         if not findings:
             if not args.quiet:
                 print(f"{path}: clean", file=sys.stderr)
@@ -150,6 +157,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="exit with status 1 when anything is detected",
     )
+    scan.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        metavar="LABEL",
+        help="only report these labels (repeatable), e.g. --only EMAIL",
+    )
     scan.set_defaults(func=_scan)
 
     redact_parser = subparsers.add_parser(
@@ -160,6 +174,13 @@ def build_parser() -> argparse.ArgumentParser:
     redact_parser.add_argument("--in-place", action="store_true")
     redact_parser.add_argument(
         "--style", choices=("placeholder", "stars"), default="placeholder"
+    )
+    redact_parser.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        metavar="LABEL",
+        help="only redact these labels (repeatable), e.g. --only EMAIL",
     )
     redact_parser.add_argument("--quiet", action="store_true")
     redact_parser.set_defaults(func=_redact)
