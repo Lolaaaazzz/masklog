@@ -68,6 +68,9 @@ masklog scan app.log --json
 masklog scan app.log --fail-on-find   # exit 1 if anything is found (CI-friendly)
 ```
 
+Directory scans skip noise such as `.git`, `node_modules`, `.venv`,
+`__pycache__`, `dist` and `build` by default.
+
 Example output:
 
 ```text
