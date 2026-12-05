@@ -87,6 +87,7 @@ def _labels(args: argparse.Namespace) -> int:
 def _scan(args: argparse.Namespace) -> int:
     total = 0
     report = {}
+    counts = {}
     for path in _iter_files(args.paths):
         text = _read(path)
         findings = _select(detect(text), args)
@@ -94,6 +95,8 @@ def _scan(args: argparse.Namespace) -> int:
             continue
         total += len(findings)
         report[path] = [_finding_json(text, finding) for finding in findings]
+        for finding in findings:
+            counts[finding.label] = counts.get(finding.label, 0) + 1
         if args.json or args.quiet:
             continue
         for finding in findings:
@@ -104,9 +107,20 @@ def _scan(args: argparse.Namespace) -> int:
             )
 
     if args.json:
-        print(json.dumps({"total": total, "files": report}, indent=2, sort_keys=True))
+        print(
+            json.dumps(
+                {"total": total, "counts": counts, "files": report},
+                indent=2,
+                sort_keys=True,
+            )
+        )
     elif total == 0 and not args.quiet:
         print("No secrets or personal data detected.", file=sys.stderr)
+    elif args.stats and not args.quiet:
+        summary = " ".join(
+            f"{label}={count}" for label, count in sorted(counts.items())
+        )
+        print(f"summary: {total} finding(s) — {summary}", file=sys.stderr)
     return 1 if (args.fail_on_find and total) else 0
 
 
@@ -182,6 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         metavar="LABEL",
         help="skip these labels (repeatable), e.g. --exclude PHONE",
+    )
+    scan.add_argument(
+        "--stats", action="store_true", help="print a per-label summary"
     )
     scan.set_defaults(func=_scan)
 

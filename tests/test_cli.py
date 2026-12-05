@@ -80,6 +80,17 @@ class CliTest(unittest.TestCase):
         self.assertIn("EMAIL", labels)
         self.assertIn("AWS_ACCESS_KEY", labels)
 
+    def test_stats_summary(self):
+        buffer = io.StringIO()
+        errors = io.StringIO()
+        with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(errors):
+            code = main(["scan", self.path, "--stats"])
+        self.assertEqual(code, 0)
+        summary = errors.getvalue()
+        self.assertIn("summary:", summary)
+        self.assertIn("EMAIL=1", summary)
+        self.assertIn("IPV4=1", summary)
+
     def test_redact_writes_safe_copy(self):
         destination = os.path.join(self.tmp.name, "safe.log")
         code, _ = self.run_cli(["redact", self.path, "-o", destination])
